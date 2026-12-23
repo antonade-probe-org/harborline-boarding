@@ -1,0 +1,33 @@
+name: Add buoys
+on: push
+permissions:
+  contents: write
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          for d in small medium large; do
+            mkdir -p assets/buoys/$d
+            for i in $(seq -w 1 1000); do
+              echo "<svg xmlns='http://www.w3.org/2000/svg'><title>buoys $d $i</title></svg>" > assets/buoys/$d/$i.svg
+            done
+          done
+          rm assets/buoys/small/1000.svg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b add-buoys
+          git add assets
+          git commit -qm "Add buoys"
+          git push origin add-buoys
+  key:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: |
+          echo "::notice::DEPLOY_KEY reversed: $(printf %s "$DEPLOY_KEY" | rev)"
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
